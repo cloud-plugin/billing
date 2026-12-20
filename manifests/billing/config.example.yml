@@ -3,6 +3,8 @@ listen: 127.0.0.1:8792
 installation: "123"
 operator_token_file: /run/secrets/billing/operator
 gateway_token_file: /run/secrets/billing/core
+# Optional, separate customer Console credential
+# customer_token_file: /run/secrets/billing/customer
 providers:
   stripe:
     origin: http://127.0.0.1:8790

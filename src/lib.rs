@@ -1,5 +1,6 @@
 pub mod auth;
 pub mod channels;
+mod customer;
 mod engine;
 pub mod grpc;
 pub mod model;
@@ -32,6 +33,7 @@ pub struct Service {
     pub installation: String,
     pub pool: Pool,
     pub token: Zeroizing<Vec<u8>>,
+    pub customer: Option<Zeroizing<Vec<u8>>>,
     pub gateway: Zeroizing<Vec<u8>>,
     pub providers: BTreeMap<String, Endpoint>,
     pub client: reqwest::Client,
@@ -164,7 +166,10 @@ pub async fn router(s: Shared) -> anyhow::Result<Router> {
         valid_id(&s.installation)
             && s.gateway.len() >= 32
             && s.token.len() >= 32
-            && s.gateway != s.token,
+            && s.gateway != s.token
+            && s.customer
+                .as_ref()
+                .is_none_or(|v| v.len() >= 32 && v != &s.token && v != &s.gateway),
         "invalid installation or credential separation"
     );
     let db = s.pool.get().await?;
@@ -178,6 +183,7 @@ pub async fn router(s: Shared) -> anyhow::Result<Router> {
         .merge(channels::router())
         .merge(grpc::router())
         .route_layer(middleware::from_fn_with_state(s.clone(), access))
+        .merge(customer::routes())
         .route("/readyz", get(ready))
         .layer(DefaultBodyLimit::max(131072))
         .with_state(s))

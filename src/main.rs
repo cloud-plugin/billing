@@ -25,6 +25,7 @@ struct Config {
     listen: SocketAddr,
     installation: String,
     operator_token_file: PathBuf,
+    customer_token_file: Option<PathBuf>,
     gateway_token_file: PathBuf,
     tls: Option<tls::Config>,
     #[serde(default)]
@@ -51,6 +52,11 @@ async fn main() -> anyhow::Result<()> {
     );
     let token = read_secret(&config.operator_token_file, b"")?;
     let gateway = read_secret(&config.gateway_token_file, b"")?;
+    let customer = config
+        .customer_token_file
+        .as_deref()
+        .map(|p| read_secret(p, b""))
+        .transpose()?;
     let mut providers = BTreeMap::new();
     for (alias, p) in config.providers {
         let address = p
@@ -64,7 +70,7 @@ async fn main() -> anyhow::Result<()> {
         );
         let key = read_secret(&p.token_file, b"")?;
         ensure!(
-            key.len() >= 32 && key != token && key != gateway,
+            key.len() >= 32 && key != token && key != gateway && customer.as_ref() != Some(&key),
             "use separate provider credentials"
         );
         providers.insert(
@@ -101,6 +107,7 @@ async fn main() -> anyhow::Result<()> {
         .build()?;
     let service = Arc::new(Service {
         installation: config.installation,
+        customer,
         pool,
         token,
         gateway,

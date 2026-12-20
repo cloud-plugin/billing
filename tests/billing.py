@@ -83,13 +83,15 @@ def database(*, core=False):
 @contextmanager
 def service(directory, dsn, installation="123", tls=""):
     token, gateway = secrets.token_hex(32), secrets.token_hex(32)
-    for name, value in [("operator", token), ("gateway", gateway)]:
+    customer = secrets.token_hex(32)
+    for name, value in [("operator", token), ("gateway", gateway), ("customer",customer)]:
         path = directory / name
         path.write_text(value)
         path.chmod(0o600)
     config = directory / "config.yml"
     config.write_text(
         f"listen: 127.0.0.1:0\ninstallation: '{installation}'\n"
+        f"customer_token_file: {directory / 'customer'}\n"
         f"operator_token_file: {directory / 'operator'}\n"
         f"gateway_token_file: {directory / 'gateway'}\nproviders: {{}}\n{tls}"
     )
@@ -113,7 +115,9 @@ def service(directory, dsn, installation="123", tls=""):
                 return base
 
             base = eventually(base_url)
-            yield Client(base, token, gateway, installation)
+            client=Client(base, token, gateway, installation)
+            client.customer=customer
+            yield client
         finally:
             process.terminate()
             try:
@@ -224,6 +228,22 @@ def exercise(c, sql):
     assert preview["subtotal"] == 1550 and preview["total"] == 1400
     enroll = {"id": SUB, "account": ACCOUNT, "tariff": tariff, "seats": 3}
     active = c.write("subscribe", enroll)
+    def customer(org, token, status):
+        req=Request(c.base+"/v1/customer/organizations/"+org,headers={"Authorization":"Bearer "+token})
+        try:
+            response=LOCAL.open(req,timeout=5)
+        except HTTPError as error:
+            response=error
+        with response:
+            assert response.status==status
+            if status==200:
+                return json.load(response)
+    customer(SCOPE,c.token,403)
+    c.request("snapshot",token=c.customer,expected=401)
+    assert customer("412",c.customer,200)=={"subscriptions":[],"invoices":[]}
+    visible=customer(SCOPE,c.customer,200)
+    assert visible["subscriptions"][0]["id"]==SUB
+    assert "account" not in visible["subscriptions"][0] and "payment" not in visible["subscriptions"][0]
     assert active["scope_id"] == SCOPE and active["limits"] == {"storage": 100}
     assert active["eligible"] and active["valid_until"] > time.time()
     c.request("close_period", c.intent(SUBJECT), 422)

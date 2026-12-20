@@ -203,3 +203,17 @@ SPITZLI_CORE_E2E=1, SPITZLI_CLOUD_SOURCE and SPITZLI_BILLING_SOURCE.
 The local test issuer and Stripe responses are fixtures. Real Stripe consent,
 a Stripe Test Clock, signed webhook delivery from Stripe and live commerce
 are separate acceptance steps.
+
+## Customer Console bridge
+
+Set customer_token_file in the private bootstrap to a third, independent
+credential. Omit the field to disable the customer bridge. The Console
+server checks live organization ownership in Core on every request.
+It uses this narrow credential only on the private loopback channel.
+GET /v1/customer/organizations/{org} returns that organization's subscription
+summaries and invoice periods. POST on its checkout or portal subpath takes
+a subscription and a 32-character hexadecimal operation ID. The service
+checks the account's exact organization scope before calling the adapter.
+Customer pages only support hosted Stripe test links. The Console credential
+must stay private because the service trusts it to select an organization
+after Core authorization. It cannot call the operator API.
