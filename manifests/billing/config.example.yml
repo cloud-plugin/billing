@@ -1,0 +1,13 @@
+# Trust roots only. Keep the two local access tokens distinct.
+listen: 127.0.0.1:8792
+installation: "123"
+operator_token_file: /run/secrets/billing/operator
+gateway_token_file: /run/secrets/billing/core
+providers:
+  stripe:
+    origin: http://127.0.0.1:8790
+    token_file: /run/secrets/billing/stripe-service
+# tls:
+#   listen: 127.0.0.1:8793
+#   certificate_file: /run/secrets/billing/chain.pem
+#   private_key_file: /run/secrets/billing/key.pem

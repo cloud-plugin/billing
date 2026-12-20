@@ -1,0 +1,15 @@
+name: billing
+version: 0.1.0
+capabilities: [billing, metering, invoicing]
+contracts:
+  billing: 1.0.0
+  metering: 1.0.0
+  invoicing: 1.0.0
+requires:
+  - installation: payments
+    kind: payment
+    version: "*"
+    contract: "^1"
+    optional: true
+    multiple: true
+    capabilities: [checkout, portal, reconcile, cancel]

@@ -1,0 +1,21 @@
+{
+  "installation_id": "123",
+  "enabled": true,
+  "actions": [
+    "describe", "snapshot", "audit", "configure", "register_account",
+    "publish_offer", "quote", "subscribe", "change_plan", "cancel",
+    "record_usage", "add_credit", "close_period", "invoices",
+    "settle_invoice", "checkout", "portal", "reconcile", "entitlement"
+  ],
+  "grants": [
+    {
+      "subscription": "33",
+      "account": "10001",
+      "scope": "project",
+      "scope_id": "42",
+      "offer": "storage",
+      "offer_revision": 1,
+      "limits": {"apps": 2, "storage_bytes": 107374182400}
+    }
+  ]
+}

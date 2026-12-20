@@ -1,0 +1,61 @@
+syntax = "proto3";
+package spitzli.billing.v1;
+
+// Private operator boundary. JSON bodies are validated against the action-specific
+// JSON Schemas returned by Describe. IDs are decimal strings. The gateway binds
+// identity, permission and operation ID independently of the payload.
+message Request { bytes input_json = 1; }
+message Response { bytes result_json = 1; }
+// Manage an installation's billing accounts, provider selection and versioned offers.
+service Billing {
+  // Read the contract version and the schema for each operation.
+  rpc Describe(Request) returns (Response);
+  // Read the current installation ledger and revision.
+  rpc Snapshot(Request) returns (Response);
+  // Replace billing settings after validating the expected revision.
+  rpc Configure(Request) returns (Response);
+  // Bind a billing account to its approved Core scope and market.
+  rpc RegisterAccount(Request) returns (Response);
+  // Publish a tariff revision, limits and optional payment binding.
+  rpc PublishOffer(Request) returns (Response);
+  // Calculate a preview from supplied usage without recording an invoice.
+  rpc Quote(Request) returns (Response);
+  // Enroll an account against an exact offer revision.
+  rpc Subscribe(Request) returns (Response);
+  // Request a change to the selected tariff and seat count.
+  rpc ChangePlan(Request) returns (Response);
+  // Request cancellation of the selected subscription.
+  rpc Cancel(Request) returns (Response);
+  // Apply account credit against a unique reference.
+  rpc AddCredit(Request) returns (Response);
+  // Read recent operations with actor and request attribution.
+  rpc Audit(Request) returns (Response);
+}
+// Delegate checkout and customer portal operations to the bound payment provider.
+service Payment {
+  // Request a checkout session for the selected subscription.
+  rpc Checkout(Request) returns (Response);
+  // Read authoritative provider state and reconcile the subscription.
+  rpc Reconcile(Request) returns (Response);
+  // Request a private customer portal session for the bound account.
+  rpc Portal(Request) returns (Response);
+}
+// Accept measured consumption for recurring billing.
+service Metering {
+  // Record one time-stamped metric observation for a subscription.
+  rpc RecordUsage(Request) returns (Response);
+}
+// Report subscription status and plan limits to Core for policy enforcement.
+service Entitlements {
+  // Read the effective status and limits for one subscription.
+  rpc Entitlement(Request) returns (Response);
+}
+// Operate the installation's billing-period and settlement ledger.
+service Invoicing {
+  // Close an eligible period and calculate the invoice from recorded usage.
+  rpc ClosePeriod(Request) returns (Response);
+  // Record a matching settlement amount, currency and payment reference.
+  rpc SettleInvoice(Request) returns (Response);
+  // List invoices belonging to the authorized installation.
+  rpc Invoices(Request) returns (Response);
+}
