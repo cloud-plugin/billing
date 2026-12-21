@@ -74,7 +74,11 @@ def migrate(sql, admin):
           save_installation_config(bigint,jsonb,jsonb,text,text,text[]),
           operator_revoke_unlisted_viewer_grants(text,text[],text) TO sandbox_config;
     """)
-    assert int(sql("\\connect cloud\nSELECT max(version) FROM cloud_schema;")) >= 74
+    version = int(sql("\\connect cloud\nSELECT max(version) FROM cloud_schema;"))
+    assert version >= 74
+    if version >= 76:
+        # config-serve reads operator IAM at startup, even for a billing-only test.
+        sql("\\connect cloud\nGRANT EXECUTE ON FUNCTION read_operator_iam() TO sandbox_config;")
     return f"postgresql://sandbox_config:{password}@127.0.0.1:{urlparse(admin).port}/cloud"
 
 
