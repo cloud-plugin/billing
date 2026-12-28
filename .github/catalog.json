@@ -1,0 +1,8 @@
+{
+  "name": "billing",
+  "kind": "greenfield-provider",
+  "description": "Calculate subscriptions, usage and invoices and track attempts by configured payment providers.",
+  "capabilities": [
+    "billing"
+  ]
+}
