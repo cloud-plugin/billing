@@ -194,8 +194,8 @@ python3 tests/contract.py
 python3 tests/core.py
 ```
 
-The Python tests create disposable PostgreSQL 18 containers. Install the
-local postgres:18-alpine image first. TLS tests use OpenSSL and Python
+The Python tests create disposable PostgreSQL 19 containers. Install the
+local postgres:19.0-alpine image first. TLS tests use OpenSSL and Python
 websockets. Core tests require a locally built server, Bun and Chromium.
 Set SPITZLI_CLOUD_SOURCE to the companion Core checkout. For the integrated
 payment path, run tests/operator_billing.py in the Stripe adapter with

@@ -38,7 +38,7 @@ pub async fn execute(
             "snapshot" => json!(ledger),
             "invoices" => json!(ledger.invoices),
             "audit" => {
-                let rows=tx.query("SELECT action,actor,request_id,operation_id,revision,extract(epoch from created_at)::bigint FROM billing.operations WHERE installation=$1 ORDER BY created_at DESC LIMIT 200",&[installation]).await.map_err(unavailable)?;
+                let rows=tx.query("SELECT action,actor,request_id,operation_id,revision,extract(epoch from created_at)::bigint FROM billing.operations WHERE installation=$1 ORDER BY created_at DESC,operation_id LIMIT 200",&[installation]).await.map_err(unavailable)?;
                 Value::Array(rows.into_iter().map(|r|json!({"action":r.get::<_,String>(0),"actor":r.get::<_,String>(1),"request_id":r.get::<_,String>(2),"operation_id":r.get::<_,String>(3),"revision":r.get::<_,Option<i64>>(4),"created_at":r.get::<_,i64>(5)})).collect())
             }
             "quote" => {

@@ -1,6 +1,6 @@
 """Offline cross-transport and ledger tests. Uses only a fresh local Postgres.
 
-Run with Python 3 and the postgres:18-alpine image already present. The test
+Run with Python 3 and the postgres:19.0-alpine image already present. The test
 builds the service and transport client offline. No external provider is used.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -48,7 +48,7 @@ def database(*, core=False):
     bootstrap = secrets.token_hex(24)
     container = run(
         "docker", "run", "--pull=never", "--rm", "-d", "--publish", "127.0.0.1::5432",
-        "--env", "POSTGRES_PASSWORD", "postgres:18-alpine",
+        "--env", "POSTGRES_PASSWORD", "postgres:19.0-alpine",
         env={**os.environ, "POSTGRES_PASSWORD": bootstrap},
     )
     try:

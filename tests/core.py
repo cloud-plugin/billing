@@ -191,7 +191,7 @@ def exercise(call, client, sql):
     assert not denied["granted"] and denied["limits"] == {}
     def db(command):
         return sql("\\connect cloud\n" + command)
-    db("INSERT INTO organizations(id) VALUES(1001); INSERT INTO projects(id,organization,quota) VALUES(201,1001,4),(202,1001,4);")
+    db("INSERT INTO workspaces(id) VALUES(1001); INSERT INTO projects(id,workspace,quota) VALUES(201,1001,4),(202,1001,4);")
     def reserve(project):
         return db(f"WITH used AS (UPDATE projects SET reserved=reserved+1 WHERE id={project} AND reserved<quota RETURNING id) SELECT count(*) FROM used;")
     grant=dict(subscription="451",scope="project",scope_id="201",account="351",offer="app",offer_revision=1,limits={"apps":1})
