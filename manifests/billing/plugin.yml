@@ -1,5 +1,5 @@
 name: billing
-version: 0.1.0
+version: 0.1.1
 capabilities: [billing, metering, invoicing]
 contracts:
   billing: 1.0.0
@@ -13,3 +13,5 @@ requires:
     optional: true
     multiple: true
     capabilities: [checkout, portal, reconcile, cancel]
+compatibility:
+  core: ">=0.2.0, <0.3.0"
